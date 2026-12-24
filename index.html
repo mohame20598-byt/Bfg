@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Qoyod المصري</title>
-<meta name="claude:search" content="Qoyod المصري: نظام محاسبي عربي بالقيد المزدوج: يومية وأستاذ وميزان مراجعة وقوائم مالية وأصول وضرائب، والبيانات محفوظة أونلاين ومتزامنة بين الأجهزة. يستورد ملف Excel للإقفال.">
+<html lang="ar" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>QOYOD</title>
+<meta name="claude:search" content="QOYOD: نظام محاسبي عربي بالقيد المزدوج: يومية وأستاذ وميزان مراجعة وقوائم مالية وأصول وضرائب، والبيانات محفوظة أونلاين ومتزامنة بين الأجهزة. يستورد ملف Excel للإقفال.">
 <style>
 :root{--a:#714b67;--ad:#5f3f57;--g:#017e84;--b:#f9fafb;--c:#fff;--t:#374151;--m:#6b7280;--l:#d8dadd;color-scheme:light}
 *{box-sizing:border-box}:root{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -183,7 +183,7 @@ function xlsxBlob(sheet,title,head,rows,foot){
 async function stExcel(){try{const st=statement();await give(st.title.replace(/[\\/:*?"<>|]/g,'-')+' '+today()+'.xlsx',xlsxBlob('كشف حساب',st.title,st.head,st.rows,st.foot))}catch(e){say('تعذر الترحيل: '+e.message)}}
 /* شريط أودو العلوي مع رصيد النقدية، وترتيب القايمة */
 function draw(){const k=Object.keys(V).filter(x=>x!='كشف حساب');k.splice(k.indexOf('الأستاذ')+1,0,'كشف حساب');
- $('#n').innerHTML='<b>Qoyod المصري</b>'+k.map(k=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';draw()">${k}</button>`).join('')+`<button class="cash" title="اعرض تفاصيل النقدية" onclick="tab='الرئيسية';draw()">رصيد النقدية: <bdi>${F(sum(cashAcc(),x=>x.net))}</bdi></button>`;
+ $('#n').innerHTML='<b>QOYOD</b>'+k.map(k=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';draw()">${k}</button>`).join('')+`<button class="cash" title="اعرض تفاصيل النقدية" onclick="tab='الرئيسية';draw()">رصيد النقدية: <bdi>${F(sum(cashAcc(),x=>x.net))}</bdi></button>`;
  $('#m').innerHTML=V[tab]();if(tab=='القيود')tot()}
 function openSt(c){stSel='a:'+c;tab='كشف حساب';draw()}
 const home=V['الرئيسية'];
