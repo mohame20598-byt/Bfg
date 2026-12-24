@@ -226,5 +226,38 @@ async function addAtt(n,el){const m=$('#am');for(const f of el.files){try{m.text
 async function getAtt(i){const x=atts[i].data(),a=document.createElement('a');a.href=URL.createObjectURL(await(await fetch(x.data)).blob());a.download=x.name;a.click()}
 async function delAtt(i,n,b){if(!sure(b))return;try{await atts[i].ref.delete();listAtt(n)}catch(e){$('#am').textContent='تعذر الحذف'}}
 
+/* ===== بيانات الموظفين والمستحقات ===== */
+let empEdit='',empMonth=today().slice(0,7);
+const EH=['الكود','الموظف','الوظيفة','الراتب','مكافآت مستحقة','عمولات مستحقة','خصومات','سلف متبقية','مدفوع من الراتب','صافي المستحق','عهد'];
+/* نوع الحركة بيتحدد من اسم الحساب */
+const kindOf=n=>/سلف/.test(n)?'adv':/عهد/.test(n)?'cus':/مكاف|منح|حافز|حوافز/.test(n)?'rew':/عمول/.test(n)?'com':/(خصم|خصومات|جزاء|جزاءات)/.test(n)&&!/ضريب|تأمين|مسموح|مكتسب/.test(n)?'ded':/مرتب|راتب|رواتب|أجور|اجور/.test(n)?'sal':'';
+function empCalc(code){const s={adv:0,cus:0,rew:0,com:0,ded:0,sal:0},end=empMonth+'-31';
+ for(const e of entries()){if(e.date>end||e.type=='إقفال')continue;const inM=e.date.startsWith(empMonth),paid=e.lines.some(l=>l.c>0&&isMoney(A(l.a)));
+  for(const l of e.lines){if(l.emp!=code)continue;const k=kindOf(A(l.a).name),v=(l.d||0)-(l.c||0);
+   if(k=='adv'||k=='cus')s[k]+=v;                       /* رصيد متراكم */
+   else if(!inM)continue;
+   else if(k=='ded')s.ded-=v;
+   else if(k=='sal'){if(paid)s.sal+=v}
+   else if(k&&!paid)s[k]+=v}}                          /* المكافأة المدفوعة نقداً لا تتحسب تاني */
+ return s}
+function empRows(){return S.emp.map(e=>{const s=empCalc(e.code),pay=+e.salary||0;return[e.code,e.name,e.job,pay,R(s.rew),R(s.com),R(s.ded),R(s.adv),R(s.sal),R(pay+s.rew+s.com-s.ded-s.adv-s.sal),R(s.cus)]})}
+const empTotal=r=>['الإجمالي','','',...[3,4,5,6,7,8,9,10].map(i=>sum(r,x=>x[i]))];
+V['الموظفين']=function(){const r=empRows(),cur=S.emp.find(e=>e.code==empEdit),show=x=>x.map((v,i)=>typeof v=='number'?F(v):esc(v));
+ return `<h3>الموظفين (${S.emp.length})</h3><div class="f"><label>استيراد ملف الموظفين <input type="file" accept=".json" onchange="impSal(this)"></label></div><p id="st"></p>
+ <div class="f" id="f_emp">${[['code','الكود','text'],['name','اسم الموظف','text'],['job','الوظيفة / القسم','text'],['salary','الراتب الأساسي','number']].map(([k,t,y])=>`<input data-k="${k}" type="${y}" step="any" placeholder="${t}" title="${t}" value="${esc(cur?cur[k]:'')}" ${cur&&k=='code'?'readonly':''}>`).join('')}<button class="p" onclick="saveEmp()">${cur?'حفظ التعديل':'إضافة'}</button>${cur?'<button onclick="empEdit=\'\';draw()">إلغاء</button>':''}</div>
+ <div class="f"><label>شهر الحساب <input type="month" value="${empMonth}" onchange="empMonth=this.value||empMonth;draw()"></label><button onclick="empExcel()">ترحيل المستحقات إلى Excel</button></div>`
+ +table([...EH,''],r.map((x,i)=>[...show(x),`<button data-c="${esc(x[0])}" onclick="editEmp(this.dataset.c)">تعديل</button> <button data-c="e:${esc(x[0])}" onclick="stSel=this.dataset.c;tab='كشف حساب';draw()">كشف حساب</button> <button onclick="rm('emp',${i},this)">حذف</button>`]),[...show(empTotal(r)),''])};
+function editEmp(c){empEdit=c;draw();scrollTo(0,0)}
+async function saveEmp(){const v=k=>$(`#f_emp [data-k=${k}]`).value.trim(),o={code:v('code'),name:v('name'),job:v('job'),salary:+v('salary')||0};
+ if(!o.code||!o.name)return say('اكتب الكود والاسم');
+ if(!empEdit&&S.emp.some(e=>e.code==o.code))return say('الكود ده متسجل قبل كده');
+ S.emp=empEdit?S.emp.map(e=>e.code==empEdit?{...e,...o}:e):[...S.emp,o];
+ if(await saveKey('emp')){empEdit='';draw();say('تم الحفظ ✔')}}
+impSal=async function(el){try{const m=JSON.parse(await el.files[0].text());
+  if(Array.isArray(m)){const by=new Map(S.emp.map(e=>[String(e.code),e]));for(const e of m)by.set(String(e.code),{...by.get(String(e.code)),...e});S.emp=[...by.values()]}
+  else S.emp=S.emp.map(e=>m[e.code]>0?{...e,salary:+m[e.code]}:e);
+  if(await saveKey('emp')){draw();say(`تم الحفظ. عدد الموظفين ${S.emp.length}`)}}catch(e){say('ملف غير صالح')}};
+async function empExcel(){try{const r=empRows(),t='مستحقات الموظفين '+empMonth;await give(t+'.xlsx',xlsxBlob('المستحقات',t,EH,r,empTotal(r)))}catch(e){say('تعذر الترحيل: '+e.message)}}
+
 boot();
 </script></body></html>
