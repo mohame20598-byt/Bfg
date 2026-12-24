@@ -226,5 +226,69 @@ async function addAtt(n,el){const m=$('#am');for(const f of el.files){try{m.text
 async function getAtt(i){const x=atts[i].data(),a=document.createElement('a');a.href=URL.createObjectURL(await(await fetch(x.data)).blob());a.download=x.name;a.click()}
 async function delAtt(i,n,b){if(!sure(b))return;try{await atts[i].ref.delete();listAtt(n)}catch(e){$('#am').textContent='تعذر الحذف'}}
 
+/* ===== المستخدمين والصلاحيات ===== */
+const PG={home:'الرئيسية',je:'القيود',led:'الأستاذ',st:'كشف حساب',tb:'ميزان المراجعة',fs:'القوائم المالية',coa:'دليل الحسابات',fa:'الأصول الثابتة',par:'العملاء والموردين',tax:'الضرائب',bank:'تسوية البنك',close:'الإقفال والإعدادات',emp:'الموظفين',bud:'الموازنة'},USERS='المستخدمين';
+const JP=['home','je','led','st','tb','fs','tax','bank','close','bud'];
+const NEED={ast:['fa','tax','home','close'],par:['par','st'],wht:['tax'],dit:['bank'],out:['bank'],emp:['emp','je','st'],bud:['bud']};
+let admin=false,perms={},users=[];
+const idOf=t=>Object.keys(PG).find(k=>PG[k]==t);
+const can=(id,w)=>admin||(w?perms[id]=='w':!!perms[id]);
+const anyOf=a=>admin||a.some(i=>perms[i]);
+
+V[USERS]=function(){return `<h3>المستخدمين والصلاحيات</h3><div class="card"><div class="f" id="uf"><input data-k="name" placeholder="اسم المستخدم"><input data-k="email" type="email" placeholder="البريد الإلكتروني" autocomplete="off"><input data-k="pass" type="password" placeholder="كلمة المرور (6 حروف على الأقل)" autocomplete="new-password"></div>`
++table(['الشاشة','الصلاحية'],Object.entries(PG).map(([k,t])=>[t,`<select data-p="${k}"><option value="">مخفية</option><option value="r">عرض فقط</option><option value="w">عرض وتعديل</option></select>`]))
++`<div class="f"><button class="p" onclick="saveUser()">حفظ المستخدم</button><button onclick="draw()">مستخدم جديد</button></div><p id="st"></p></div>`
++table(['الاسم','البريد','الشاشات',''],users.map((u,i)=>[esc(u.name),esc(u.email),Object.keys(u.perms||{}).map(k=>PG[k]+(u.perms[k]=='w'?' (تعديل)':' (عرض)')).join('، '),`<button onclick="editUser(${i})">تعديل</button> <button onclick="resetPw(${i})">تغيير الباسورد</button> <button onclick="dropUser(${i},this)">إلغاء الصلاحية</button>`]))};
+
+function editUser(i){const u=users[i];draw();for(const k of ['name','email'])$(`#uf [data-k=${k}]`).value=u[k]||'';$('#uf [data-k=email]').readOnly=true;document.querySelectorAll('[data-p]').forEach(s=>s.value=u.perms[s.dataset.p]||'');scrollTo(0,0)}
+async function saveUser(){const v=k=>$(`#uf [data-k=${k}]`).value,email=v('email').trim().toLowerCase(),pass=v('pass'),p={};
+ document.querySelectorAll('[data-p]').forEach(s=>{if(s.value)p[s.dataset.p]=s.value});
+ if(!/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(email))return say('اكتب بريد إلكتروني صحيح');
+ if(email==firebase.auth().currentUser.email)return say('ده حساب المدير، صلاحياته كاملة');
+ if(!Object.keys(p).length)return say('حدد شاشة واحدة على الأقل');
+ const old=users.some(u=>u.email==email);let note='';
+ if(!old&&pass.length<6)return say('كلمة المرور 6 حروف على الأقل');
+ if(pass){say('لحظة…');
+  /* نسخة تانية من Firebase عشان المدير مايخرجش من حسابه */
+  const app=firebase.apps.find(a=>a.name=='maker')||firebase.initializeApp(firebaseConfig,'maker'),au=app.auth();
+  try{await au.setPersistence('none');await au.createUserWithEmailAndPassword(email,pass);await au.signOut()}
+  catch(e){if(e.code!='auth/email-already-in-use')return say('تعذر إنشاء الحساب ('+e.code+')');note=' الحساب موجود من قبل، فالباسورد القديم زي ما هو.'}}
+ try{await db.doc('users/'+email).set({name:v('name').trim(),email,perms:p});draw();say('تم الحفظ ✔'+note)}catch(e){say('تعذر الحفظ ('+e.code+'). تأكد من قواعد Firestore.')}}
+async function resetPw(i){try{await firebase.auth().sendPasswordResetEmail(users[i].email);say('اتبعت رابط تغيير الباسورد على '+users[i].email)}catch(e){say('تعذر الإرسال ('+e.code+')')}}
+async function dropUser(i,b){if(!sure(b))return;try{await db.doc('users/'+users[i].email).delete()}catch(e){say('تعذر الإلغاء')}}
+
+const baseDraw=draw;
+draw=function(){
+ const ok=k=>k==USERS?admin:can(idOf(k));
+ if(!ok(tab))tab=Object.keys(V).find(ok);
+ if(!tab){$('#n').innerHTML='<b>QOYOD</b>';return page('مفيش شاشات متاحة لحسابك. كلم المدير.')}
+ baseDraw();
+ document.querySelectorAll('#n button').forEach(b=>{if(b.classList.contains('cash')){if(!anyOf(JP))b.remove()}else if(!ok(b.textContent))b.remove()});
+ if(!admin)lock()};
+function lock(){const w=can(idOf(tab),true),off=e=>{e.disabled=true;e.style.display='none'};
+ document.querySelectorAll('#m [onchange],#m [onclick]').forEach(e=>{const c=e.getAttribute('onclick')||e.getAttribute('onchange');
+  if(/^(imp\(|exp\()/.test(c))off(e.closest('label')||e);
+  else if(/^openSt|tab='كشف حساب'/.test(c)){if(!can('st'))off(e)}
+  else if(/^adj\(/.test(c)){if(!can('je',true))off(e)}
+  else if(!w&&/^(add|rm|save|del|ed|dup|keep|setv|setBud|impSal)\(|^edit=/.test(c)){if(e.tagName=='BUTTON')off(e);else e.disabled=true}});
+ if(!w)document.querySelectorAll('#m .jv,#m [id^=f_]').forEach(off)}
+const baseAtt=att;
+att=function(n){baseAtt(n);if(!can('je',true))$('#at input[type=file]').remove()};
+
+const baseRefresh=refresh;
+refresh=function(){const first=!ready;baseRefresh();if(first&&ready&&!admin)$('#w').innerHTML='<span>● أونلاين</span><button onclick="logout()">خروج</button>'};
+
+start=async function(){page('جارٍ تحميل البيانات…');
+ const email=firebase.auth().currentUser.email,fail=e=>page('مشكلة في الوصول للبيانات ('+(e.code||e.message)+'). <button onclick="logout()">خروج</button>');
+ try{await db.doc('admin/check').get({source:'server'});admin=true}catch(e){if(e.code!='permission-denied')return fail(e)}
+ if(!admin){try{const d=await db.doc('users/'+email).get({source:'server'});if(!d.exists)throw{code:'الحساب ملوش صلاحيات'};perms=d.data().perms||{}}catch(e){return fail(e)}
+  let seen=JSON.stringify(perms);db.doc('users/'+email).onSnapshot(d=>{if(!d.metadata.fromCache&&JSON.stringify(d.data()?.perms||{})!=seen)location.reload()},()=>location.reload())}
+ const keys=KEYS.filter(k=>k=='set'||k=='acc'||anyOf(NEED[k]||[])),wait=new Set(keys);
+ const done=()=>{if(!wait.size){got2.books=true;refresh()}};
+ for(const k of keys)db.doc('books/'+k).onSnapshot({includeMetadataChanges:true},d=>{if(!ready&&d.metadata.fromCache)return;if(d.exists){const v=JSON.parse(JSON.stringify(d.data().v));S[k]=k=='set'?{...S.set,...v}:v}wait.delete(k);done()},fail);
+ if(anyOf(JP))db.collection('journal').onSnapshot({includeMetadataChanges:true},q=>{if(!ready&&q.metadata.fromCache)return;J=Object.fromEntries(q.docs.map(d=>[d.id,JSON.parse(JSON.stringify(d.data().v))]));got2.journal=true;refresh()},fail);
+ else got2.journal=true;
+ if(admin)db.collection('users').onSnapshot(q=>{users=q.docs.map(d=>d.data());if(ready&&tab==USERS&&![...document.querySelectorAll('#uf input')].some(i=>i.value))draw()},fail)};
+
 boot();
 </script></body></html>
