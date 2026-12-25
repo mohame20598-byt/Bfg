@@ -42,14 +42,17 @@ th{color:#111827;font-weight:600;border-bottom:2px solid var(--l)}tbody tr:hover
 .q>span{display:inline-block;position:relative;padding-bottom:8px}.q>b{font:inherit;color:inherit;padding:0}
 .q svg{position:absolute;left:0;bottom:1px;width:100%;height:6px}
 .q svg{text-shadow:none;letter-spacing:0}
+#n .q{font-weight:800}
 .bg .q{font-size:56px;color:var(--a);text-shadow:0 1px 0 #5f3f57,0 2px 0 #573a50,0 3px 0 #503549,0 4px 0 #482f41,0 5px 0 #40293a,0 12px 18px #714b6766;padding:0;margin-bottom:24px}
-.bg .q>span{padding-bottom:24px}.bg .q svg{height:12px;bottom:0}.bg{align-content:center}
+.bg .q>span{padding-bottom:24px}.bg .q svg{height:12px;bottom:0}body .bg{margin:-16px;align-content:center;background:linear-gradient(180deg,#714b67,#4a2f44)}
+.bg .q{color:#fff;text-shadow:0 1px 0 #d9c5d3,0 2px 0 #c9b1c3,0 3px 0 #b598ad,0 4px 0 #9d7d94,0 12px 18px #0007}
+.bg .q svg{filter:none}
 .dots{background:none;border:0;padding:0 8px;margin-inline-start:6px;color:var(--a);font-weight:700}.dots:hover{background:#f3eef2}
 .bg{background:linear-gradient(180deg,#f4eef3,var(--b) 60%)}
 .lg{border-radius:14px;padding:32px 28px;border-top:4px solid var(--a);box-shadow:0 2px 4px #714b6714,0 18px 40px -14px #714b6755}
 .lg .logo{width:72px;height:72px;border-radius:16px;background:linear-gradient(145deg,#8a5f7e,#5f3f57);box-shadow:0 6px 0 #48303f,0 12px 18px #714b6745;margin-bottom:8px}
 .lg input{border-radius:8px}.lg button.p{border-radius:8px;box-shadow:0 3px 0 #48303f}
-</style><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet"></head><body><nav id="n" hidden></nav><p id="w"></p><main id="m"><p style="text-align:center">لو الرسالة دي فضلت ظاهرة، افتح البرنامج من متصفح Safari أو Chrome وليس من معاينة الملفات.</p></main>
+</style><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap" rel="stylesheet"></head><body><nav id="n" hidden></nav><p id="w"></p><main id="m"><p style="text-align:center">لو الرسالة دي فضلت ظاهرة، افتح البرنامج من متصفح Safari أو Chrome وليس من معاينة الملفات.</p></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 let dlP=Promise.resolve(null);
@@ -124,15 +127,15 @@ function refresh(){if(!got2.books||!got2.journal)return;if(!ready){ready=true;$(
 function keep2(){const old=edit&&edit.old;if(edit){keep();edit.old=old}}
 const firebaseConfig={apiKey:"AIzaSyDcVBdlNdRWa229TvYaNhyAg89BmlDB8eM",authDomain:"bfg-accounting.firebaseapp.com",projectId:"bfg-accounting",storageBucket:"bfg-accounting.firebasestorage.app",messagingSenderId:"506117249965",appId:"1:506117249965:web:3e4d3590bc38a7d376df24"};
 const page=t=>$('#m').innerHTML='<p style="text-align:center">'+t+'</p>';
-function loginScreen(){$('#m').innerHTML=`<div class="bg"><div class="q"><span>QOY<svg viewBox="0 0 100 9" preserveAspectRatio="none"><text x="0" y="8" textLength="100" lengthAdjust="spacingAndGlyphs" font-size="10" font-weight="400" fill="#714b67">MOHAMED MOSTAFA</text></svg></span><span>OD</span></div><div class="lg"><div class="logo">BFG</div><h1>BFG DEVELOPMENT</h1><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="current-password"><button class="p" onclick="login()">تسجيل الدخول</button><p id="lm"></p></div></div>`}
-async function login(){$('#lm').textContent='لحظة…';try{await firebase.auth().signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value)}catch(e){$('#lm').textContent=e.code=='auth/network-request-failed'?'مفيش اتصال بالإنترنت':'تعذر الدخول. راجع الإيميل والباسورد ('+e.code+')'}}
+function loginScreen(){$('#m').innerHTML=`<div class="bg"><div class="q"><span>QOY<svg viewBox="0 0 100 9" preserveAspectRatio="none"><text x="0" y="8" textLength="100" lengthAdjust="spacingAndGlyphs" font-size="10" font-weight="400" fill="#fff">MOHAMED MOSTAFA</text></svg></span><span>OD</span></div><div class="lg"><div class="logo">BFG</div><h1>BFG DEVELOPMENT</h1><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="current-password"><button class="p" onclick="login()">تسجيل الدخول</button><p id="lm"></p></div></div>`}
+async function login(){$('#lm').textContent='لحظة…';writeAct(Date.now());try{await firebase.auth().signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value)}catch(e){$('#lm').textContent=e.code=='auth/network-request-failed'?'مفيش اتصال بالإنترنت':'تعذر الدخول. راجع الإيميل والباسورد ('+e.code+')'}}
 function start(){page('جارٍ تحميل البيانات…');const slow=setTimeout(()=>{if(!ready)page('لسه مش قادر أوصل للبيانات. تأكد من الإنترنت وإن قاعدة البيانات Firestore اتعملت.')},10000);
  const sub=(c,apply)=>db.collection(c).onSnapshot({includeMetadataChanges:true},q=>{if(!ready&&q.metadata.fromCache)return;apply(q.docs.map(d=>[d.id,JSON.parse(JSON.stringify(d.data().v))]));got2[c]=true;if(got2.books&&got2.journal)clearTimeout(slow);refresh()},e=>{clearTimeout(slow);page('مشكلة في الوصول للبيانات ('+e.code+'). راجع الإيميل المكتوب في Rules. <button onclick="logout()">خروج</button>')});
  sub('books',l=>{for(const[k,v]of l)S[k]=k=='set'?{...S.set,...v}:v});
  sub('journal',l=>{J=Object.fromEntries(l)})}
 const logout=()=>firebase.auth().signOut().then(()=>location.reload());
 function boot(){if(!window.firebase)return page('تعذر تحميل البرنامج. تأكد من الإنترنت.');firebase.initializeApp(firebaseConfig);db=firebase.firestore();db.settings({ignoreUndefinedProperties:true});
- $('#m').addEventListener('keydown',e=>{if(e.key=='Enter'&&$('#pw'))login()});firebase.auth().onAuthStateChanged(u=>u?start():loginScreen())}
+ $('#m').addEventListener('keydown',e=>{if(e.key=='Enter'&&$('#pw'))login()});firebase.auth().onAuthStateChanged(u=>u?(idleCheck()||start()):loginScreen())}
 V['الرئيسية']=function(){const b=bal(),g=c=>sum(b.filter(x=>x.cat==c),x=>x.net),bars=a=>{const mx=Math.max(1,...a.map(x=>Math.abs(x[1])));return a.map(([t,v])=>`<div class="br"><span title="${esc(t)}">${esc(t)}</span><div><i style="width:${Math.abs(v)/mx*100}%"></i></div><b>${F(v)}</b></div>`).join('')||'لا توجد بيانات'},m={};
 for(const l of lines())if(A(l.a).cat=='مصروفات')m[l.date.slice(0,7)]=(m[l.date.slice(0,7)]||0)+(l.d||0)-(l.c||0);const card=(t,c)=>`<div class="card"><h3>${t}</h3>${c}</div>`;
 return `<h2>لوحة التحكم — ${esc(S.set.name)}</h2>`+kpi([['الإيرادات',F(-g('إيرادات'))],['المصروفات',F(g('مصروفات'))],['صافي الربح / الخسارة',F(profit())],['النقدية',F(sum(b.filter(isMoney),x=>x.net))],['إجمالي الأصول',F(g('أصول'))],['الالتزامات',F(-g('التزامات'))]])+'<div class="g">'+card('المصروفات الشهرية',bars(Object.entries(m).sort()))+card('أعلى بنود المصروفات',bars(b.filter(x=>x.cat=='مصروفات'&&x.net).sort((x,y)=>y.net-x.net).slice(0,6).map(x=>[x.name,x.net])))+card('أرصدة الخزنة والبنوك',bars(b.filter(x=>isMoney(x)&&x.net).map(x=>[x.name,x.net])))+card('الفحوصات',table(['الفحص','العدد',''],checks().map(([t,n])=>[t,n,n?'✘':'✔'])))+'</div>'+card('آخر القيود',table(['رقم','التاريخ','البيان','المبلغ'],entries().slice(-6).reverse().map(e=>[e.n,e.date,esc(e.lines[0]?.memo),F(sum(e.lines,l=>l.d))])))+'<div class="f"><label>استيراد ملف Excel <input type="file" accept=".xlsx" onchange="imp(this)"></label><button onclick="exp()">تصدير Excel</button></div><p id="st"></p>'};
@@ -272,5 +275,14 @@ impSal=async function(el){try{const m=JSON.parse(await el.files[0].text());
   if(await saveKey('emp')){draw();say(`تم الحفظ. عدد الموظفين ${S.emp.length}`)}}catch(e){say('ملف غير صالح')}};
 async function empExcel(){try{const r=empRows(),t='مستحقات الموظفين '+empMonth;await give(t+'.xlsx',xlsxBlob('المستحقات',t,EH,r,empTotal(r)))}catch(e){say('تعذر الترحيل: '+e.message)}}
 
+/* خروج تلقائي بعد 13 دقيقة بدون استخدام */
+const IDLE=13*60*1000;let lastAct=0;
+const readAct=()=>{try{return +localStorage.getItem('qAct')||lastAct}catch(e){return lastAct}};
+const writeAct=t=>{lastAct=t;try{localStorage.setItem('qAct',t)}catch(e){}};
+let leaving=false;
+function idleCheck(){if(leaving||!window.firebase||!firebase.apps.length||!firebase.auth().currentUser)return leaving;const t=readAct();if(t&&Date.now()-t>IDLE){leaving=true;writeAct(0);logout()}else if(!t)writeAct(Date.now());return leaving}
+function activity(){if(!idleCheck()&&Date.now()-readAct()>1000)writeAct(Date.now())}
+['pointerdown','pointermove','keydown','input','wheel','touchstart','scroll'].forEach(n=>addEventListener(n,activity,{capture:true,passive:true}));
+setInterval(idleCheck,15000);document.addEventListener('visibilitychange',idleCheck);
 boot();
 </script></body></html>
