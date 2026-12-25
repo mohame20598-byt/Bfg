@@ -37,7 +37,21 @@ th{color:#111827;font-weight:600;border-bottom:2px solid var(--l)}tbody tr:hover
 .ok{color:var(--g);margin-inline-start:12px}.no-ok{color:#b91c1c;margin-inline-start:12px}.gr td{background:#f3eef2}
 .sg{display:none}
 @media print{#n,#w,.np{display:none!important}main{padding:0}.jv{border:0}.jt input,.jt select{border:0;padding:0;min-width:0!important;appearance:none}.sg{display:flex;justify-content:space-between;margin-top:60px}.sg span{border-top:1px solid #000;width:20%;text-align:center}}
-</style></head><body><nav id="n" hidden></nav><p id="w"></p><main id="m"><p style="text-align:center">لو الرسالة دي فضلت ظاهرة، افتح البرنامج من متصفح Safari أو Chrome وليس من معاينة الملفات.</p></main>
+
+.brand{direction:ltr;display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1;font-family:Jost,'Segoe UI Light',sans-serif}
+.brand strong{font-weight:200;letter-spacing:.32em}.brand span{font-weight:300;letter-spacing:.14em;font-size:8px;margin-top:4px;opacity:.85}
+#n .brand{color:#fff;padding:0 8px 0 14px}#n .brand strong{font-size:19px}
+.dots{background:none;border:0;padding:0 8px;margin-inline-start:6px;color:var(--a);font-weight:700;letter-spacing:1px}.dots:hover{background:#f3eef2}
+.bg{min-height:100vh;display:grid;place-items:center;padding:24px;perspective:1100px;background:radial-gradient(90% 70% at 50% 0,#8d6283,#4a2f44 55%,#1f131d);margin:-16px}
+.lg{position:relative;width:min(380px,100%);display:grid;gap:10px;padding:36px 30px 30px;border-radius:20px;border:1px solid #ffffffcc;background:linear-gradient(160deg,#fff,#f1eaf0);box-shadow:0 1px 0 #fff inset,0 10px 0 -2px #c9b3c4,0 40px 70px -18px #0009;transform-style:preserve-3d;transform:rotateX(var(--rx,4deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out}
+.lg>*{transform:translateZ(22px)}.lg .brand{justify-self:center;color:var(--a);margin-bottom:18px;transform:translateZ(55px);text-shadow:0 8px 14px #714b6740}
+.lg .brand strong{font-size:46px}.lg .brand span{font-size:11px;margin-top:8px}
+.lg label{font-weight:500;font-size:13px}.lg input{width:100%;padding:11px 14px;border-radius:10px;border-color:#d9cdd6;box-shadow:0 3px 7px #4a2f441f inset;direction:ltr}
+.lg button.p{margin-top:10px;padding:12px;border-radius:10px;border:0;background:linear-gradient(#855a7a,#69455f);box-shadow:0 6px 0 #47303f,0 12px 20px #47303f55}
+.lg button.p:active{translate:0 4px;box-shadow:0 2px 0 #47303f}
+.lg #lm{margin:6px 0 0;text-align:center;min-height:20px;color:#9f1d1d}
+@media(prefers-reduced-motion:reduce){.lg{transform:none;transition:none}}
+</style><link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300&display=swap" rel="stylesheet"></head><body><nav id="n" hidden></nav><p id="w"></p><main id="m"><p style="text-align:center">لو الرسالة دي فضلت ظاهرة، افتح البرنامج من متصفح Safari أو Chrome وليس من معاينة الملفات.</p></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 let dlP=Promise.resolve(null);
@@ -68,7 +82,8 @@ const V={
 'الضرائب'(){const q=S.wht,pre=sum(bal().filter(x=>x.c!='5301'&&['إيرادات','مصروفات'].includes(x.cat)),x=>-x.net),tx=R(Math.max(0,pre)*S.set.tax),dp=sum(S.ast,a=>dep(a)[0]),bk=c=>A(c)&&(bal().find(x=>x.c==c)?.net||0);return '<h3>قيود التسوية</h3>'+table(['البند','المحسوب','المسجل','الفرق',''],[['إهلاك الأصول (5217)',dp,bk('5217'),'dep'],['ضريبة الدخل (5301)',tx,bk('5301'),'tax']].map(([t,c,d,k])=>[t,F(c),F(d),F(c-d),R(c-d)>0?`<button onclick="adj('${k}',${R(c-d)})">تجهيز القيد</button>`:'✔']))+'<h3>الخصم تحت حساب الضريبة (نموذج 41)</h3>'+kpi([['قيمة الفواتير',F(sum(q,x=>x.amt))],['المطلوب توريده',F(sum(q,x=>R(x.amt*x.rate)))],['ضريبة القيمة المضافة',F(sum(q,x=>x.vat))]])+form('wht',['inv:الفاتورة الإلكترونية','date:التاريخ:date','name:المورد','reg:رقم التسجيل','amt:قبل الضريبة:number','rate:نسبة الخصم (0.05):number','vat:ض.ق.م:number'],['الخصم','الصافي'],x=>[F(x.amt*x.rate),F(+x.amt+(+x.vat||0)-x.amt*x.rate)])},
 'تسوية البنك'(){const bk=bal().find(x=>x.c==S.set.bankAcc)?.net||0,adj=R((+S.set.stmt||0)+sum(S.dit,x=>x.amt)-sum(S.out,x=>x.amt));return kpi([['رصيد الدفاتر',F(bk)],['رصيد الكشف المعدل',F(adj)],['الفرق',F(adj-bk)]])+`<div class="f"><label>رصيد كشف البنك <input type="number" value="${S.set.stmt}" onchange="setv('stmt',+this.value)"></label><label>كود حساب البنك <input value="${esc(S.set.bankAcc)}" onchange="setv('bankAcc',this.value)"></label></div><h3>إيداعات في الطريق</h3>`+form('dit',['name:البيان','amt:المبلغ:number'])+'<h3>مدفوعات لم تُصرف</h3>'+form('out',['name:البيان','amt:المبلغ:number'])},
 'الإقفال والإعدادات'(){const p=profit();const open=bal().map(x=>({...x,v:['إيرادات','مصروفات'].includes(x.cat)?0:R(x.net-(x.c==S.set.re?p:0))})).filter(x=>x.v);return `<div class="f">${[['name','اسم الشركة','text'],['from','بداية السنة','date'],['to','نهاية السنة','date'],['tax','نسبة الضريبة','number'],['re','حساب الأرباح المرحلة','text']].map(([k,t,y])=>`<label>${t} <input type="${y}" step="any" value="${esc(S.set[k])}" onchange="setv('${k}',this.value)"></label>`).join('')}</div><h3>أرصدة افتتاح السنة الجديدة</h3>`+table(['الكود','الحساب','مدين','دائن'],open.map(x=>[esc(x.c),esc(x.name),F(Math.max(x.v,0)),F(Math.max(-x.v,0))]),['','الإجمالي',F(sum(open,x=>Math.max(x.v,0))),F(sum(open,x=>Math.max(-x.v,0)))])}};
-function form(k,defs,xh=[],xf){const f=defs.map(d=>d.split(':'));return `<div class="f" id="f_${k}">${f.map(([id,t,y])=>`<input data-k="${id}" type="${y||'text'}" step="any" placeholder="${t}" title="${t}">`).join('')}<button class="p" onclick="add('${k}','${defs.map(d=>d.split(':')[0]+':'+(d.split(':')[2]||''))}')">إضافة</button></div>`+table([...f.map(x=>x[1]),...xh,''],S[k].map((r,i)=>[...f.map(([id,,y])=>y=='number'?(id=='rate'||id=='life'||id=='days'?r[id]:F(r[id])):esc(r[id])),...(xf?xf(r):[]),`<button onclick="rm('${k}',${i},this)">حذف</button>`]))}
+const dots=s=>`<button class="dots" data-s="${esc(s)}" onclick="stSel=this.dataset.s;tab='كشف حساب';draw();scrollTo(0,0)" title="كشف حساب" aria-label="كشف حساب">•••</button>`;
+function form(k,defs,xh=[],xf){const f=defs.map(d=>d.split(':'));return `<div class="f" id="f_${k}">${f.map(([id,t,y])=>`<input data-k="${id}" type="${y||'text'}" step="any" placeholder="${t}" title="${t}">`).join('')}<button class="p" onclick="add('${k}','${defs.map(d=>d.split(':')[0]+':'+(d.split(':')[2]||''))}')">إضافة</button></div>`+table([...f.map(x=>x[1]),...xh,''],S[k].map((r,i)=>[...f.map(([id,,y])=>y=='number'?(id=='rate'||id=='life'||id=='days'?r[id]:F(r[id])):esc(r[id])+(k=='par'&&id=='name'&&r.name?dots('p:'+pKey(r)):'')),...(xf?xf(r):[]),`<button onclick="rm('${k}',${i},this)">حذف</button>`]))}
 const say=t=>{const e=$('#st');e?e.textContent=t:0};
 async function put(path,v){try{await db.doc(path).set(v);return true}catch(e){say('تعذر الحفظ: '+(e.code||e.message));return false}}
 const saveKey=k=>put('books/'+k,{v:S[k]});
@@ -111,7 +126,7 @@ function refresh(){if(!got2.books||!got2.journal)return;if(!ready){ready=true;$(
 function keep2(){const old=edit&&edit.old;if(edit){keep();edit.old=old}}
 const firebaseConfig={apiKey:"AIzaSyDcVBdlNdRWa229TvYaNhyAg89BmlDB8eM",authDomain:"bfg-accounting.firebaseapp.com",projectId:"bfg-accounting",storageBucket:"bfg-accounting.firebasestorage.app",messagingSenderId:"506117249965",appId:"1:506117249965:web:3e4d3590bc38a7d376df24"};
 const page=t=>$('#m').innerHTML='<p style="text-align:center">'+t+'</p>';
-function loginScreen(){$('#m').innerHTML=`<div class="bg"><div class="lg"><div class="logo">BFG</div><h1>BFG DEVELOPMENT</h1><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="current-password"><button class="p" onclick="login()">تسجيل الدخول</button><p id="lm"></p></div></div>`}
+function loginScreen(){$('#m').innerHTML=`<div class="bg"><div class="lg"><div class="brand"><strong>QOYOD</strong><span>MOHAMED MOSTAFA</span></div><label>البريد الإلكتروني</label><input id="em" type="email" autocomplete="username"><label>كلمة المرور</label><input id="pw" type="password" autocomplete="current-password"><button class="p" onclick="login()">تسجيل الدخول</button><p id="lm"></p></div></div>`}
 async function login(){$('#lm').textContent='لحظة…';try{await firebase.auth().signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value)}catch(e){$('#lm').textContent=e.code=='auth/network-request-failed'?'مفيش اتصال بالإنترنت':'تعذر الدخول. راجع الإيميل والباسورد ('+e.code+')'}}
 function start(){page('جارٍ تحميل البيانات…');const slow=setTimeout(()=>{if(!ready)page('لسه مش قادر أوصل للبيانات. تأكد من الإنترنت وإن قاعدة البيانات Firestore اتعملت.')},10000);
  const sub=(c,apply)=>db.collection(c).onSnapshot({includeMetadataChanges:true},q=>{if(!ready&&q.metadata.fromCache)return;apply(q.docs.map(d=>[d.id,JSON.parse(JSON.stringify(d.data().v))]));got2[c]=true;if(got2.books&&got2.journal)clearTimeout(slow);refresh()},e=>{clearTimeout(slow);page('مشكلة في الوصول للبيانات ('+e.code+'). راجع الإيميل المكتوب في Rules. <button onclick="logout()">خروج</button>')});
@@ -183,7 +198,7 @@ function xlsxBlob(sheet,title,head,rows,foot){
 async function stExcel(){try{const st=statement();await give(st.title.replace(/[\\/:*?"<>|]/g,'-')+' '+today()+'.xlsx',xlsxBlob('كشف حساب',st.title,st.head,st.rows,st.foot))}catch(e){say('تعذر الترحيل: '+e.message)}}
 /* شريط أودو العلوي مع رصيد النقدية، وترتيب القايمة */
 function draw(){const k=Object.keys(V).filter(x=>x!='كشف حساب');k.splice(k.indexOf('الأستاذ')+1,0,'كشف حساب');
- $('#n').innerHTML='<b>QOYOD</b>'+k.map(k=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';draw()">${k}</button>`).join('')+`<button class="cash" title="اعرض تفاصيل النقدية" onclick="tab='الرئيسية';draw()">رصيد النقدية: <bdi>${F(sum(cashAcc(),x=>x.net))}</bdi></button>`;
+ $('#n').innerHTML='<div class="brand"><strong>QOYOD</strong><span>MOHAMED MOSTAFA</span></div>'+k.map(k=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';draw()">${k}</button>`).join('')+`<button class="cash" title="اعرض تفاصيل النقدية" onclick="tab='الرئيسية';draw()">رصيد النقدية: <bdi>${F(sum(cashAcc(),x=>x.net))}</bdi></button>`;
  $('#m').innerHTML=V[tab]();if(tab=='القيود')tot()}
 function openSt(c){stSel='a:'+c;tab='كشف حساب';draw()}
 const home=V['الرئيسية'];
@@ -246,7 +261,7 @@ V['الموظفين']=function(){const r=empRows(),cur=S.emp.find(e=>e.code==emp
  return `<h3>الموظفين (${S.emp.length})</h3><div class="f"><label>استيراد ملف الموظفين <input type="file" accept=".json" onchange="impSal(this)"></label></div><p id="st"></p>
  <div class="f" id="f_emp">${[['code','الكود','text'],['name','اسم الموظف','text'],['job','الوظيفة / القسم','text'],['salary','الراتب الأساسي','number']].map(([k,t,y])=>`<input data-k="${k}" type="${y}" step="any" placeholder="${t}" title="${t}" value="${esc(cur?cur[k]:'')}" ${cur&&k=='code'?'readonly':''}>`).join('')}<button class="p" onclick="saveEmp()">${cur?'حفظ التعديل':'إضافة'}</button>${cur?'<button onclick="empEdit=\'\';draw()">إلغاء</button>':''}</div>
  <div class="f"><label>شهر الحساب <input type="month" value="${empMonth}" onchange="empMonth=this.value||empMonth;draw()"></label><button onclick="empExcel()">ترحيل المستحقات إلى Excel</button></div>`
- +table([...EH,''],r.map((x,i)=>[...show(x),`<button data-c="${esc(x[0])}" onclick="editEmp(this.dataset.c)">تعديل</button> <button data-c="e:${esc(x[0])}" onclick="stSel=this.dataset.c;tab='كشف حساب';draw()">كشف حساب</button> <button onclick="rm('emp',${i},this)">حذف</button>`]),[...show(empTotal(r)),''])};
+ +table([...EH,''],r.map((x,i)=>[...show(x).map((v,j)=>j==1?v+dots('e:'+x[0]):v),`<button data-c="${esc(x[0])}" onclick="editEmp(this.dataset.c)">تعديل</button> <button data-c="e:${esc(x[0])}" onclick="stSel=this.dataset.c;tab='كشف حساب';draw()">كشف حساب</button> <button onclick="rm('emp',${i},this)">حذف</button>`]),[...show(empTotal(r)),''])};
 function editEmp(c){empEdit=c;draw();scrollTo(0,0)}
 async function saveEmp(){const v=k=>$(`#f_emp [data-k=${k}]`).value.trim(),o={code:v('code'),name:v('name'),job:v('job'),salary:+v('salary')||0};
  if(!o.code||!o.name)return say('اكتب الكود والاسم');
@@ -259,5 +274,6 @@ impSal=async function(el){try{const m=JSON.parse(await el.files[0].text());
   if(await saveKey('emp')){draw();say(`تم الحفظ. عدد الموظفين ${S.emp.length}`)}}catch(e){say('ملف غير صالح')}};
 async function empExcel(){try{const r=empRows(),t='مستحقات الموظفين '+empMonth;await give(t+'.xlsx',xlsxBlob('المستحقات',t,EH,r,empTotal(r)))}catch(e){say('تعذر الترحيل: '+e.message)}}
 
+addEventListener('pointermove',e=>{const c=$('.lg');if(!c||e.pointerType!='mouse'||matchMedia('(prefers-reduced-motion:reduce)').matches)return;c.style.setProperty('--rx',(.5-e.clientY/innerHeight)*12+'deg');c.style.setProperty('--ry',(e.clientX/innerWidth-.5)*14+'deg')});
 boot();
 </script></body></html>
