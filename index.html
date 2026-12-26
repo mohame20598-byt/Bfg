@@ -89,6 +89,15 @@ body.home #n button:not(.apps):not(.cash){display:none}
 .bg .lg input{direction:rtl;background:#e0e0e0 no-repeat right 14px center/24px;padding:18px 52px 18px 16px;margin-bottom:6px}
 #em{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23009688' stroke-width='1.6'%3E%3Crect x='2' y='5' width='20' height='14' rx='2'/%3E%3Cpath d='m3 7 9 7 9-7'/%3E%3C/svg%3E")!important}
 #pw{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23009688' stroke-width='1.6'%3E%3Crect x='4' y='10' width='16' height='11' rx='2'/%3E%3Cpath d='M8 10V7a4 4 0 018 0v3'/%3E%3C/svg%3E")!important}
+</style><style>
+#n{display:flex;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;align-items:center;min-height:48px}#n>*{flex:none}
+#n .crumb{color:#111827;font-size:18px;font-weight:500;padding:0 10px}
+.apps-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));max-width:700px}.apps-grid i{width:62px;height:62px;border:1px solid #eceef0}
+#m table{width:100%;border-radius:6px}#m td{padding:11px 12px}#m th{padding:9px 12px;font-weight:600}
+#m tr:not(:first-child):hover td{background:#e6f2f3;cursor:pointer}
+#m button:not(.p){background:#fff;border:1px solid #d8dadd;color:#374151}#m .apps-grid button{border:0;background:none}#m .bg button.p{color:#fff}
+#m table td button{background:#714b67;border-color:#714b67;color:#fff;padding:5px 12px}#m table td button.dots{background:#fff;color:#374151;border:1px solid #d8dadd}
+#m h3{font-size:17px}
 </style></head><body><nav id="n" hidden></nav><p id="w"></p><main id="m"><p style="text-align:center">لو الرسالة دي فضلت ظاهرة، افتح البرنامج من متصفح Safari أو Chrome وليس من معاينة الملفات.</p></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
@@ -263,7 +272,7 @@ V['القيود']=function(){const e=edit||{n:Math.max(0,...entries().map(x=>x.n
 <div class="s"><table class="jt"><thead><tr><th>الحساب</th><th>الموظف</th><th>البيان</th><th>مدين</th><th>دائن</th><th class="np"></th></tr></thead><tbody>${e.lines.map((l,i)=>`<tr class="ln"><td><input list="al" data-k="a" value="${esc(l.a)}" placeholder="كود الحساب" oninput="this.nextElementSibling.textContent=this.value?A(this.value).name:''"><small>${l.a?esc(A(l.a).name):''}</small></td><td><select data-k="emp"><option value="">بدون</option>${S.emp.map(m=>`<option value="${esc(m.code)}" ${m.code==l.emp?'selected':''}>${esc(m.code+' - '+m.name)}</option>`).join('')}</select></td><td><input data-k="memo" value="${esc(l.memo)}" placeholder="البيان"></td><td>${num(l.d,'d')}</td><td>${num(l.c,'c')}</td><td class="np"><button title="حذف السطر" onclick="keep();edit.lines.splice(${i},1);draw()">✕</button></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3">الإجمالي <span id="bl"></span></td><td id="td"></td><td id="tc"></td><td class="np"></td></tr></tfoot></table></div>
 <div class="sg"><span>المحاسب</span><span>المراجع</span><span>المدير المالي</span><span>المستلم</span></div>
 <div class="f np"><button class="p" onclick="save()">ترحيل القيد</button><button onclick="keep();edit.lines.push({});draw()">+ سطر</button><button onclick="edit=null;draw()">قيد جديد</button><button onclick="print()">طباعة السند</button></div><p id="st" class="np"></p></div>`;
- const list=entries().reverse().map(x=>`<tr class="h gr"><td colspan="4">قيد ${x.n} | ${x.date} | ${esc(x.type)}${x.ref?' | '+esc(x.ref):''}</td><td><button onclick="att(${x.n})">📎 مرفقات</button> <button onclick="dup(${x.n})">تكرار</button> <button onclick="ed(${x.n})">تعديل</button> <button onclick="del(${x.n},this)">حذف</button></td></tr>`+x.lines.map(l=>`<tr><td>${esc(l.a+' '+A(l.a).name)}</td><td>${esc(empName(l.emp))}</td><td>${esc(l.memo)}</td><td>${l.d?F(l.d):''}</td><td>${l.c?F(l.c):''}</td></tr>`).join('')).join('');
+ const list=entries().reverse().map(x=>`<tr class="h gr"><td colspan="4">قيد ${x.n} | ${x.date} | ${esc(x.type)}${x.ref?' | '+esc(x.ref):''}</td><td><button onclick="dup(${x.n})">تكرار</button> <button onclick="ed(${x.n})">تعديل</button> <button onclick="del(${x.n},this)">حذف</button></td></tr>`+x.lines.map(l=>`<tr><td>${esc(l.a+' '+A(l.a).name)}</td><td>${esc(empName(l.emp))}</td><td>${esc(l.memo)}</td><td>${l.d?F(l.d):''}</td><td>${l.c?F(l.c):''}</td></tr>`).join('')).join('');
  return form+`<div class="s np"><table><thead><tr><th>الحساب</th><th>الموظف</th><th>البيان</th><th>مدين</th><th>دائن</th></tr></thead><tbody>${list}</tbody></table></div>`};
 function tot(){const s=k=>sum([...document.querySelectorAll(`.ln [data-k=${k}]`)],i=>i.value),d=s('d'),c=s('c'),ok=d&&d==c;$('#td').textContent=F(d);$('#tc').textContent=F(c);const b=$('#bl');b.textContent=ok?'القيد متزن':'الفرق '+F(Math.abs(d-c));b.className=ok?'ok':'no-ok'}
 function keep(){edit.date=$('#d').value;edit.type=$('#ty').value;edit.ref=$('#rf').value.trim();edit.lines=[...document.querySelectorAll('.ln')].map(r=>{const v=k=>r.querySelector(`[data-k=${k}]`).value;return{a:v('a').trim(),d:+v('d')||0,c:+v('c')||0,memo:v('memo'),...(v('emp')&&{emp:v('emp')})}})}
@@ -329,7 +338,7 @@ setInterval(idleCheck,15000);document.addEventListener('visibilitychange',idleCh
 /* اضغط على أي حركة لعرض القيد المسجل */
 const headsOf=t=>[...t.rows[0].cells].map(c=>c.textContent.trim());
 function entryHtml(n){const L=lines().filter(l=>String(l.n)==String(n));if(!L.length)return'';
- return `<h3>قيد رقم ${esc(n)} — ${esc(L[0].date)}${L[0].ref?' — مستند '+esc(L[0].ref):''}</h3>`
+ return `<p><button class="p" data-ed="${esc(n)}">تعديل القيد ${esc(n)}</button></p><h3>قيد رقم ${esc(n)} — ${esc(L[0].date)}${L[0].ref?' — مستند '+esc(L[0].ref):''}</h3>`
  +table(['الحساب','البيان','مدين','دائن'],L.map(l=>money([l.a+' '+A(l.a).name+(l.emp?' — '+empName(l.emp):''),l.memo||'',l.d||0,l.c||0])),money(['الإجمالي','',sum(L,l=>l.d||0),sum(L,l=>l.c||0)]))}
 function rowEntries(tr){const t=tr.closest('table'),H=headsOf(t),i=H.indexOf('رقم القيد');
  if(i>=0){const n=tr.cells[i]?.textContent.trim();return n&&lines().some(l=>String(l.n)==n)?[n]:[]}
@@ -341,8 +350,8 @@ function rowEntries(tr){const t=tr.closest('table'),H=headsOf(t),i=H.indexOf('ر
 addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr||tr.closest('dialog')||e.target.closest('button,input,select,a,label,textarea'))return;
  const t=tr.closest('table');if(!t||tr===t.rows[0]||(tab!='كشف حساب'&&tab!='الأستاذ'))return;
  const ns=rowEntries(tr);if(!ns)return;const isParty=headsOf(t).includes('رقم الفاتورة');if(!ns.length&&!isParty)return;
- const d=document.createElement('dialog');d.innerHTML='<button class="p">إغلاق</button>'+(ns.map(entryHtml).join('')||'<p>لا يوجد قيد مرتبط بهذه الفاتورة باسم الطرف.</p>');
- d.onclick=ev=>{if(ev.target===d||ev.target.closest('button'))d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal()});
+ const d=document.createElement('dialog');d.innerHTML='<button>إغلاق من غير تعديل</button>'+(ns.map(entryHtml).join('')||'<p>لا يوجد قيد مرتبط بهذه الفاتورة باسم الطرف.</p>');
+ d.onclick=ev=>{const b=ev.target.closest('button');if(ev.target===d||b)d.close();if(b?.dataset.ed){tab='القيود';ed(+b.dataset.ed);draw();scrollTo(0,0)}};d.onclose=()=>d.remove();document.body.append(d);d.showModal()});
 /* تمييز الصفوف القابلة للضغط */
 new MutationObserver(()=>{if(typeof tab=='undefined'||(tab!='كشف حساب'&&tab!='الأستاذ'))return;document.querySelectorAll('table tr:not(:first-child):not(.go)').forEach(r=>{if(!r.closest('dialog')&&headsOf(r.closest('table')).includes('رقم القيد')&&rowEntries(r)?.length)r.classList.add('go')})}).observe(document.body,{childList:true,subtree:true});
 /* بحث بالكتابة وتاريخ يدوي */
@@ -364,10 +373,24 @@ function dateBox(k){return `<input class="dt" inputmode="numeric" placeholder="�
 const APPS='التطبيقات';
 const SHAPES=['M4 20V11h4v9zM10 20V4h4v16zM16 20v-7h4v7z','M5 3h11l3 3v15H5zM8 9h8M8 13h8M8 17h5','M4 5h16v14H4zM4 10h16M10 10v9','M12 3a9 9 0 109 9h-9z','M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-8 14-8 14 0zM17 8h5M17 12h5','M3 7h18v12H3zM3 11h18M7 15h4','M12 3l9 5-9 5-9-5zM3 13l9 5 9-5','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'];
 const TONES=['#714b67','#017e84','#e8833a','#d9546e','#3b82c4'];
-V[APPS]=()=>'<div class="apps-grid">'+Object.keys(V).filter(k=>k!=APPS).map((k,i)=>`<button data-t="${esc(k)}" onclick="tab=this.dataset.t;draw()"><i><svg width="38" height="38" viewBox="0 0 24 24" fill="${TONES[i%5]}22" stroke="${TONES[i%5]}" stroke-width="1.8" stroke-linejoin="round"><path d="${SHAPES[i%8]}"/></svg></i>${esc(k)}</button>`).join('')+'</div>';
+const ART=[
+ ['<rect x="4" y="18" width="9" height="18" rx="2"/>','<rect x="15" y="10" width="9" height="26" rx="2"/>','<rect x="26" y="4" width="9" height="32" rx="2"/>'],
+ ['<path d="M8 4h18l8 8v24H8z"/>','<path d="M26 4l8 8h-8z"/>','<rect x="13" y="18" width="16" height="4" rx="2"/>'],
+ ['<rect x="4" y="6" width="32" height="10" rx="3"/>','<rect x="4" y="19" width="14" height="15" rx="3"/>','<rect x="21" y="19" width="15" height="15" rx="3"/>'],
+ ['<path d="M19 4a16 16 0 1 0 17 17H19z"/>','<path d="M23 3a15 15 0 0 1 14 14H23z"/>',''],
+ ['<circle cx="20" cy="12" r="9"/>','<path d="M4 36c0-20 32-20 32 0z"/>',''],
+ ['<path d="M20 3l17 9-17 9-17-9z"/>','<path d="M3 19l17 9 17-9v6l-17 9-17-9z"/>','']];
+const HUE=[['#714b67','#1fa99a','#f2a93b'],['#1fa99a','#2d6e8e','#714b67'],['#f2784b','#714b67','#1fa99a'],['#3b9bd9','#f2a93b','#714b67'],['#d9546e','#2d6e8e','#f2a93b']];
+V[APPS]=()=>'<div class="apps-grid">'+Object.keys(V).filter(k=>k!=APPS).map((k,i)=>`<button data-t="${esc(k)}" onclick="tab=this.dataset.t;draw()"><i><svg width="40" height="40" viewBox="0 0 40 40">${ART[i%6].map((s,j)=>`<g fill="${HUE[i%5][j]}">${s}</g>`).join('')}</svg></i>${esc(k)}</button>`).join('')+'</div>';
+/* الضغط على أي حساب يفتح كشفه، وعلى أي سطر في القيود يفتح القيد */
+addEventListener('click',e=>{const tr=e.target.closest('#m tr');if(!tr||e.target.closest('button,input,select,a,label,textarea,dialog')||tab=='كشف حساب'||tab=='الأستاذ')return;
+ if(tab=='القيود'){let r=tr,m;while(r&&!(m=r.textContent.match(/قيد (\d+) \|/)))r=r.previousElementSibling;if(!m)return;const d=document.createElement('dialog');d.innerHTML='<button>إغلاق من غير تعديل</button>'+entryHtml(m[1]);
+  d.onclick=ev=>{const b=ev.target.closest('button');if(ev.target===d||b)d.close();if(b?.dataset.ed){ed(+b.dataset.ed);draw();scrollTo(0,0)}};d.onclose=()=>d.remove();document.body.append(d);d.showModal();return}
+ const c=[...tr.cells].map(x=>x.textContent.trim().split(' ')[0]).find(x=>/^\d{4}$/.test(x)&&S.acc.some(a=>a.c==x));if(c){stSel='a:'+c;stFrom=stTo='';tab='كشف حساب';draw();scrollTo(0,0)}});
 const baseDraw=draw;
 draw=function(){baseDraw.apply(this,arguments);document.body.classList.toggle('home',tab==APPS);
- document.querySelectorAll('#n button').forEach(b=>{if(b.textContent==APPS){b.classList.add('apps');b.title=APPS}})};
+ document.querySelectorAll('#n button').forEach(b=>{if(b.textContent==APPS){b.classList.add('apps');b.title=APPS}});
+ const q=document.querySelector('#n .q');if(q&&tab!=APPS&&!$('#n .crumb'))q.insertAdjacentHTML('afterend',`<b class="crumb">${esc(tab)}</b>`)};
 const baseLogin=loginScreen;
 loginScreen=function(){document.body.classList.remove('home');baseLogin.apply(this,arguments);$('#em').placeholder='البريد الإلكتروني';$('#pw').placeholder='كلمة المرور'};
 tab=APPS;
