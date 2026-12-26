@@ -147,21 +147,26 @@ const isMoney=a=>a.cash||(a.cat=='أصول'&&/صندوق|خزنة|خزينة|ب�
 const cashAcc=()=>bal().filter(isCash);
 let stSel='',stFrom='',stTo='';
 const pKey=p=>String(p.type).trim()+'|'+String(p.name).trim();
+function dueState(p){const left=(+p.val||0)-(+p.paid||0);if(left<=0)return'مسدد';const days=(new Date(p.date)-new Date(today()))/864e5;
+ return days<0?((+p.paid>0)?'متأخر (مسدد جزئياً)':'متأخر'):days<=90?'قرب ميعاده':(+p.paid>0?'مسدد جزئياً':'لم يحن')}
+function yearPick(){if(!stSel.startsWith('p:'))return'';const ys=[...new Set(S.par.filter(p=>pKey(p)==stSel.slice(2)).map(p=>String(p.date).slice(0,4)))].sort();
+ const cur=stFrom.slice(5)=='01-01'&&stTo==stFrom.slice(0,4)+'-12-31'?stFrom.slice(0,4):'';
+ return `<label>السنة <select onchange="stFrom=this.value?this.value+'-01-01':'';stTo=this.value?this.value+'-12-31':'';draw()"><option value="">كل السنين</option>${ys.map(y=>`<option ${y==cur?'selected':''}>${y}</option>`).join('')}</select></label>`}
 function statement(){
  const inR=d=>(!stFrom||d>=stFrom)&&(!stTo||d<=stTo),before=d=>stFrom&&d<stFrom;
  const i=stSel.indexOf(':'),kind=stSel.slice(0,i),key=stSel.slice(i+1);
  let title,head,all;
  if(kind=='e'){const e=S.emp.find(e=>e.code==key)||{name:''};title=`كشف حساب موظف: ${key} ${e.name}`;head=['التاريخ','رقم القيد','الحساب','البيان','مدين','دائن','الرصيد'];
   all=lines().filter(l=>l.emp==key).map(l=>({date:l.date,a:l.a,txt:[l.n,l.a+' '+A(l.a).name,l.memo||''],d:l.d||0,c:l.c||0}))}
- else if(kind=='p'){const[type,name]=key.split('|');title=`كشف حساب ${type}: ${name}`;head=['التاريخ','رقم الفاتورة','قيمة الفاتورة','المسدد','الرصيد المتبقي'];
-  all=S.par.filter(p=>pKey(p)==key).map(p=>({date:p.date||'',txt:[p.inv||''],d:+p.val||0,c:+p.paid||0}))}
+ else if(kind=='p'){const[type,name]=key.split('|');title=`كشف حساب ${type}: ${name}`;head=['التاريخ','رقم الفاتورة','الحالة','قيمة الفاتورة','المسدد','الرصيد المتبقي'];
+  all=S.par.filter(p=>pKey(p)==key).map(p=>({date:p.date||'',txt:[p.inv||'',dueState(p)],d:+p.val||0,c:+p.paid||0}))}
  else{title=`كشف حساب: ${key} ${A(key).name}`;head=['التاريخ','رقم القيد','المستند','البيان','مدين','دائن','الرصيد'];
   all=lines().filter(l=>l.a==key).map(l=>({date:l.date,txt:[l.n,l.ref||'',l.memo||''],d:l.d||0,c:l.c||0}))}
  all.sort((a,b)=>a.date.localeCompare(b.date));
  const open=R(sum(all.filter(x=>before(x.date)),x=>x.d-x.c)),q=all.filter(x=>inR(x.date));let r=open;
  const n=head.length-4,pad=Array(n).fill('');
  const rows=q.map(x=>[x.date,...x.txt,x.d,x.c,r=R(r+x.d-x.c)]);
- if(stFrom)rows.unshift([stFrom,...pad.map((_,j)=>j==n-1?'رصيد أول المدة':''),'','',open]);
+ if(stFrom)rows.unshift([stFrom,...pad.map((_,j)=>j==(kind=='p'?0:n-1)?'رصيد أول المدة':''),'','',open]);
  return{title,head,rows,foot:['الإجمالي',...pad,sum(q,x=>x.d),sum(q,x=>x.c),r]}
 }
 /* قيود اليومية المذكور فيها اسم العميل */
@@ -174,7 +179,7 @@ V['كشف حساب']=function(){
  const parties=[...new Map(S.par.map(p=>[pKey(p),p])).keys()];
  if(!stSel||(stSel.startsWith('p:')&&!parties.includes(stSel.slice(2))))stSel='a:'+(S.acc[0]?.c||'');
  const st=statement(),m=mentions(),fix=r=>money(r.map((x,j)=>j==1&&typeof x=='number'?String(x):x));
- return `<h3>${esc(st.title)}</h3><div class="f"><select onchange="stSel=this.value;draw()"><optgroup label="الحسابات">${S.acc.map(a=>opt('a:'+a.c,a.c+' '+a.name)).join('')}</optgroup><optgroup label="الموظفين">${S.emp.map(e=>opt('e:'+e.code,e.code+' '+e.name)).join('')}</optgroup><optgroup label="العملاء والموردين">${parties.map(k=>opt('p:'+k,k.replace('|',' : '))).join('')}</optgroup></select><label>من <input type="date" value="${stFrom}" onchange="stFrom=this.value;draw()"></label><label>إلى <input type="date" value="${stTo}" onchange="stTo=this.value;draw()"></label><button class="p" onclick="stExcel()">ترحيل إلى Excel</button></div><p id="st"></p>`
+ return `<h3>${esc(st.title)}</h3><div class="f"><select onchange="stSel=this.value;draw()"><optgroup label="الحسابات">${S.acc.map(a=>opt('a:'+a.c,a.c+' '+a.name)).join('')}</optgroup><optgroup label="الموظفين">${S.emp.map(e=>opt('e:'+e.code,e.code+' '+e.name)).join('')}</optgroup><optgroup label="العملاء والموردين">${parties.map(k=>opt('p:'+k,k.replace('|',' : '))).join('')}</optgroup></select><label>من <input type="date" value="${stFrom}" onchange="stFrom=this.value;draw()"></label><label>إلى <input type="date" value="${stTo}" onchange="stTo=this.value;draw()"></label>${yearPick()}<button class="p" onclick="stExcel()">ترحيل إلى Excel</button></div><p id="st"></p>`
  +table(st.head,st.rows.map(fix),fix(st.foot))+empSum()+(m.length?'<h3>قيود اليومية المذكور فيها الاسم</h3>'+table(mHead,m.map(fix)):'')
 };
 /* ملف Excel منسق: عنوان، ألوان، حدود، أرقام بفواصل، من اليمين لليسار */
