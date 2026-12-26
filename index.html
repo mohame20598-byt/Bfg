@@ -52,7 +52,8 @@ th{color:#111827;font-weight:600;border-bottom:2px solid var(--l)}tbody tr:hover
 .lg{border-radius:14px;padding:32px 28px;border-top:4px solid var(--a);box-shadow:0 2px 4px #714b6714,0 18px 40px -14px #714b6755}
 .lg .logo{width:72px;height:72px;border-radius:16px;background:linear-gradient(145deg,#8a5f7e,#5f3f57);box-shadow:0 6px 0 #48303f,0 12px 18px #714b6745;margin-bottom:8px}
 .lg input{border-radius:8px}.lg button.p{border-radius:8px;box-shadow:0 3px 0 #48303f}
-</style><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap" rel="stylesheet"></head><body><nav id="n" hidden></nav><p id="w"></p><main id="m"><p style="text-align:center">لو الرسالة دي فضلت ظاهرة، افتح البرنامج من متصفح Safari أو Chrome وليس من معاينة الملفات.</p></main>
+</style><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&display=swap" rel="stylesheet"><style>tr.go{cursor:pointer}tr.go:hover td{background:#f3eef2}
+dialog{border:0;border-radius:14px;padding:18px;width:min(760px,94vw);max-height:85vh;overflow:auto;box-shadow:0 20px 60px #0006}dialog::backdrop{background:#0007}dialog h3{margin:14px 0 6px}</style></head><body><nav id="n" hidden></nav><p id="w"></p><main id="m"><p style="text-align:center">لو الرسالة دي فضلت ظاهرة، افتح البرنامج من متصفح Safari أو Chrome وليس من معاينة الملفات.</p></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 let dlP=Promise.resolve(null);
@@ -284,5 +285,24 @@ function idleCheck(){if(leaving||!window.firebase||!firebase.apps.length||!fireb
 function activity(){if(!idleCheck()&&Date.now()-readAct()>1000)writeAct(Date.now())}
 ['pointerdown','pointermove','keydown','input','wheel','touchstart','scroll'].forEach(n=>addEventListener(n,activity,{capture:true,passive:true}));
 setInterval(idleCheck,15000);document.addEventListener('visibilitychange',idleCheck);
+/* اضغط على أي حركة لعرض القيد المسجل */
+const headsOf=t=>[...t.rows[0].cells].map(c=>c.textContent.trim());
+function entryHtml(n){const L=lines().filter(l=>String(l.n)==String(n));if(!L.length)return'';
+ return `<h3>قيد رقم ${esc(n)} — ${esc(L[0].date)}${L[0].ref?' — مستند '+esc(L[0].ref):''}</h3>`
+ +table(['الحساب','البيان','مدين','دائن'],L.map(l=>money([l.a+' '+A(l.a).name+(l.emp?' — '+empName(l.emp):''),l.memo||'',l.d||0,l.c||0])),money(['الإجمالي','',sum(L,l=>l.d||0),sum(L,l=>l.c||0)]))}
+function rowEntries(tr){const t=tr.closest('table'),H=headsOf(t),i=H.indexOf('رقم القيد');
+ if(i>=0){const n=tr.cells[i]?.textContent.trim();return n&&lines().some(l=>String(l.n)==n)?[n]:[]}
+ if(H.includes('رقم الفاتورة')&&stSel.startsWith('p:')){const name=stSel.split('|')[1],num=j=>+(tr.cells[j]?.textContent.replace(/[^0-9.-]/g,'')||0);
+  const vals=[num(H.indexOf('قيمة الفاتورة')),num(H.indexOf('المسدد'))].filter(v=>v>0),date=tr.cells[0].textContent.trim();
+  const m=lines().filter(l=>(String(l.memo||'')+' '+String(l.ref||'')).includes(name)&&vals.some(v=>Math.abs((l.d||l.c||0)-v)<0.01));
+  const same=m.filter(l=>l.date==date);return[...new Set((same.length?same:m).map(l=>String(l.n)))]}
+ return null}
+addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr||tr.closest('dialog')||e.target.closest('button,input,select,a,label,textarea'))return;
+ const t=tr.closest('table');if(!t||tr===t.rows[0]||(tab!='كشف حساب'&&tab!='الأستاذ'))return;
+ const ns=rowEntries(tr);if(!ns)return;const isParty=headsOf(t).includes('رقم الفاتورة');if(!ns.length&&!isParty)return;
+ const d=document.createElement('dialog');d.innerHTML='<button class="p">إغلاق</button>'+(ns.map(entryHtml).join('')||'<p>لا يوجد قيد مرتبط بهذه الفاتورة باسم الطرف.</p>');
+ d.onclick=ev=>{if(ev.target===d||ev.target.closest('button'))d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal()});
+/* تمييز الصفوف القابلة للضغط */
+new MutationObserver(()=>{if(typeof tab=='undefined'||(tab!='كشف حساب'&&tab!='الأستاذ'))return;document.querySelectorAll('table tr:not(:first-child):not(.go)').forEach(r=>{if(!r.closest('dialog')&&headsOf(r.closest('table')).includes('رقم القيد')&&rowEntries(r)?.length)r.classList.add('go')})}).observe(document.body,{childList:true,subtree:true});
 boot();
 </script></body></html>
