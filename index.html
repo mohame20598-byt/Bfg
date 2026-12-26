@@ -299,8 +299,8 @@ function rowEntries(tr){const t=tr.closest('table'),H=headsOf(t),i=H.indexOf('ر
  if(i>=0){const n=tr.cells[i]?.textContent.trim();return n&&lines().some(l=>String(l.n)==n)?[n]:[]}
  if(H.includes('رقم الفاتورة')&&stSel.startsWith('p:')){const name=stSel.split('|')[1],num=j=>+(tr.cells[j]?.textContent.replace(/[^0-9.-]/g,'')||0);
   const vals=[num(H.indexOf('قيمة الفاتورة')),num(H.indexOf('المسدد'))].filter(v=>v>0),date=tr.cells[0].textContent.trim();
-  const m=lines().filter(l=>(String(l.memo||'')+' '+String(l.ref||'')).includes(name)&&vals.some(v=>Math.abs((l.d||l.c||0)-v)<0.01));
-  const same=m.filter(l=>l.date==date);return[...new Set((same.length?same:m).map(l=>String(l.n)))]}
+  const m=lines().filter(l=>(String(l.memo||'')+' '+String(l.ref||'')).includes(name)&&(String(l.memo||'').includes(tr.cells[H.indexOf('رقم الفاتورة')].textContent.trim())||vals.some(v=>Math.abs((l.d||l.c||0)-v)<0.01)));
+  const inv=tr.cells[H.indexOf('رقم الفاتورة')].textContent.trim(),own=m.filter(l=>String(l.memo||'').includes(inv)),same=own.length?own:m.filter(l=>l.date==date);return[...new Set((same.length?same:m).map(l=>String(l.n)))]}
  return null}
 addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr||tr.closest('dialog')||e.target.closest('button,input,select,a,label,textarea'))return;
  const t=tr.closest('table');if(!t||tr===t.rows[0]||(tab!='كشف حساب'&&tab!='الأستاذ'))return;
